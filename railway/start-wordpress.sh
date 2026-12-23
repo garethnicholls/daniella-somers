@@ -12,6 +12,14 @@ if ! mountpoint -q "$UPLOADS"; then
   exit 1
 fi
 
+# Keep the public page available during recovery. Never run an online installer.
+if ! php -d display_errors=0 /usr/local/lib/site-ready.php; then
+  echo "Serving standalone public homepage."
+  cp /etc/nginx/public-home.conf /etc/nginx/conf.d/default.conf
+  nginx -t
+  exec nginx -g 'daemon off;'
+fi
+
 # Never replace the document root or copy a bundled uploads directory over
 # customer data. WordPress core is initialised only if it is absent.
 if [ ! -f "$ROOT/index.php" ]; then
