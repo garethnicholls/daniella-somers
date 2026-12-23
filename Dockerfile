@@ -26,6 +26,7 @@ RUN set -eux; \
     unzip -q /tmp/fluent-smtp.zip -d /usr/src/wordpress/wp-content/plugins; \
     rm -f /tmp/contact-form-7.zip /tmp/fluent-smtp.zip
 
+COPY assets/mark.svg /srv/public-home/assets/mark.svg
 COPY index.html /srv/public-home/index.html
 COPY assets/daniella-hero.jpg /srv/public-home/assets/daniella-hero.jpg
 COPY railway/public-home.conf /etc/nginx/public-home.conf

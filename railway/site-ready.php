@@ -1,7 +1,7 @@
 <?php
 // Run from the container entrypoint only. Log counts, never paths, data or credentials.
 if (PHP_SAPI !== 'cli') { exit(1); }
-$media = $archives = $databaseFiles = $other = 0;
+$media = $archives = $databaseFiles = $other = $support = $otherBytes = 0;
 try {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(
         '/var/www/html/wp-content/uploads', FilesystemIterator::SKIP_DOTS
@@ -12,9 +12,10 @@ try {
         if (preg_match('/\.(jpg|jpeg|png|webp|avif|gif|ico|svg|heic)$/i', $name)) { $media++; }
         elseif (preg_match('/\.(sql(\..+)?|sqlite3?|db|ibd|frm|wpress|dump|mysql|db3|wpstg|daf|xml)$/i', $name) || str_starts_with($name, 'ibdata')) { $databaseFiles++; }
         elseif (preg_match('/\.(zip|gz|tar|tgz|xz|bz2|7z|zst|rar|bak|backup|bkp|jpa|jps)$/i', $name)) { $archives++; }
-        else { $other++; }
+        elseif (in_array(strtolower($name), ['.htaccess', 'index.php', 'index.html', 'index.htm', '.ds_store', 'web.config', 'robots.txt'], true) && $file->getSize() < 16384) { $support++; }
+        else { $other++; $otherBytes += $file->getSize(); }
     }
-    echo "Uploads inventory: media=$media database-or-export=$databaseFiles archives=$archives other=$other\n";
+    echo "Uploads inventory: media=$media database-or-export=$databaseFiles archives=$archives support=$support other=$other bytes-unclassified=$otherBytes\n";
 } catch (Throwable $e) {
     echo "Uploads inventory incomplete.\n";
 }
