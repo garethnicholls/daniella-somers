@@ -53,17 +53,21 @@ add_filter('render_block_core/image', function ($html, $block) {
     return $processor->get_updated_html();
 }, 10, 2);
 
-/** Keep the two existing production plugins available. */
-add_action('admin_init', function () {
-    if (!current_user_can('activate_plugins')) { return; }
-    if (!function_exists('activate_plugin')) {
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-    }
-    foreach (array('contact-form-7/wp-contact-form-7.php', 'fluent-smtp/fluent-smtp.php') as $plugin) {
-        if (file_exists(WP_PLUGIN_DIR . '/' . $plugin) && !is_plugin_active($plugin)) {
-            activate_plugin($plugin, '', false, true);
-        }
-    }
+/** Let administrators choose when to switch from drafts to a configured contact form. */
+add_shortcode('daniella_email_draft', static function () {
+    wp_enqueue_script('daniella-email-draft', get_theme_file_uri('email-draft.js'), array(), '1.0', true);
+    ob_start();
+    ?>
+    <form class="ds-email-draft" method="post" action="#contact">
+        <label>Your name<input type="text" autocomplete="name" maxlength="100" required></label>
+        <label>Your email<input type="email" autocomplete="email" maxlength="254" required></label>
+        <label>How can I help?<textarea rows="4" maxlength="800" required></textarea></label>
+        <input type="submit" value="Open email draft" disabled>
+        <p role="status" hidden></p>
+        <noscript>Please use the email or telephone link to get in touch.</noscript>
+    </form>
+    <?php
+    return ob_get_clean();
 });
 
 /** Render the first published Contact Form 7 form without a site-specific ID. */
@@ -123,15 +127,8 @@ function daniella_indexnow_submit($urls) {
     return in_array((int) wp_remote_retrieve_response_code($response), array(200, 202), true);
 }
 
-add_action('wp_loaded', function () {
-    $option = 'daniella_indexnow_initial_submit_v1';
-    if (get_option($option)) { return; }
-    if (daniella_indexnow_submit(array(home_url('/')))) {
-        update_option($option, gmdate('c'), false);
-    }
-}, 20);
-
 add_action('save_post', function ($post_id, $post, $update) {
+    if (PHP_SAPI === 'cli' || wp_installing()) { return; }
     if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) { return; }
     if (!$post || $post->post_status !== 'publish') { return; }
     if (!is_post_type_viewable($post->post_type)) { return; }

@@ -389,3 +389,10 @@ body>.wp-site-blocks{padding:0}
 @media(hover:none){.ds-buttons .wp-block-button__link:hover,.ds-contact .wp-block-button__link:hover{transform:none}}
 :where(a,button,summary,input,textarea,select):focus-visible{outline:3px solid currentColor;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ds-buttons .wp-block-button__link,.ds-contact .wp-block-button__link{transition:none}.ds-buttons .wp-block-button__link:hover,.ds-contact .wp-block-button__link:hover{transform:none}}
+
+.ds-email-draft{display:grid;gap:14px;min-width:0}
+.ds-email-draft label,.ds-email-draft p{color:#fff;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.ds-email-draft input,.ds-email-draft textarea{display:block;margin-top:5px}
+.ds-email-draft input[type="submit"]:disabled{opacity:.65;cursor:default}
+.ds-email-draft input[type="submit"]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ds-email-draft p{margin:0}

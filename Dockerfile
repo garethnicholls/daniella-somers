@@ -26,6 +26,13 @@ RUN set -eux; \
     unzip -q /tmp/fluent-smtp.zip -d /usr/src/wordpress/wp-content/plugins; \
     rm -f /tmp/contact-form-7.zip /tmp/fluent-smtp.zip
 
+COPY assets/mark.svg /srv/public-home/assets/mark.svg
+COPY railway/standby.html /srv/public-home/index.html
+COPY assets/daniella-hero.jpg /srv/public-home/assets/daniella-hero.jpg
+COPY railway/public-home.conf /etc/nginx/public-home.conf
+COPY railway/site-ready.php /usr/local/lib/site-ready.php
+RUN php -l /usr/local/lib/site-ready.php && php -l /usr/src/wordpress/wp-content/themes/daniella-somers/functions.php && test -s /srv/public-home/assets/daniella-hero.jpg && nginx -t
+
 COPY railway/start-wordpress.sh /usr/local/bin/start-wordpress
 RUN chmod +x /usr/local/bin/start-wordpress
 
