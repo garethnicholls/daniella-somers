@@ -36,5 +36,8 @@ RUN php -l /usr/local/lib/site-ready.php && php -l /usr/src/wordpress/wp-content
 COPY railway/start-wordpress.sh /usr/local/bin/start-wordpress
 RUN chmod +x /usr/local/bin/start-wordpress
 
+COPY railway/restore-site.php /usr/local/lib/restore-site.php
+RUN php -l /usr/local/lib/restore-site.php
+
 EXPOSE 80
 CMD ["start-wordpress"]

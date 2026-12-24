@@ -24,6 +24,13 @@ chown www-data:www-data "$uploads"
 chmod 0755 "$uploads"
 su -s /bin/sh www-data -c 'test -w /var/www/html/wp-content/uploads' || serve_home
 
+for stage in init verify; do
+    if ! su -p -s /bin/sh www-data -c "php -d display_errors=0 -d log_errors=0 /usr/local/lib/restore-site.php $stage"; then
+        echo 'WordPress setup or verification did not complete.'
+        serve_home
+    fi
+done
+
 # Check for an existing site before accepting web requests.
 unset WP_INITIAL_ADMIN_EMAIL WP_INITIAL_ADMIN_PASSWORD
 tries=0
